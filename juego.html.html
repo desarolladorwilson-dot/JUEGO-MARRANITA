@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Semillas de Emprendimiento 2026 - Potencia E</title>
+  <style>
+    body {
+      margin: 0;
+      background: #1a1a2e;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    .header-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 850px;
+      margin-bottom: 10px;
+    }
+
+    .escudo-img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .header-text {
+      text-align: center;
+      flex-grow: 1;
+      padding: 0 15px;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #fbc531;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+    .sub-title {
+      font-size: 16px;
+      color: #4cd137;
+      font-weight: bold;
+    }
+
+    #controls {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 10px;
+    }
+    #scoreBoard {
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .reset-btn {
+      background-color: #e94560;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      transition: background 0.2s;
+    }
+    .reset-btn:hover {
+      background-color: #ff6b81;
+    }
+
+    canvas {
+      border: 4px solid #e94560;
+      background: #0f3460;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-container">
+    <!-- Escudo 1: Semillas -->
+    <img src="escudo1.jpg" onerror="this.src='escudo1.png'" alt="Semillas" class="escudo-img">
+
+    <div class="header-text">
+      <div class="header-title">SEMILLAS DE EMPRENDIMIENTO 2026 - POTENCIA E</div>
+      <div class="sub-title">POTENCIA DEL EMPRENDIMIENTO</div>
+    </div>
+
+    <!-- Escudo 2: PE -->
+    <img src="escudo2.png" onerror="this.src='escudo2.jpg'" alt="Potencia E" class="escudo-img">
+  </div>
+
+  <div id="controls">
+    <div id="scoreBoard">Puntos: <span id="score">0</span></div>
+    <button class="reset-btn" onclick="resetGame()">Reiniciar Turno</button>
+  </div>
+
+  <canvas id="gameCanvas" width="850" height="450"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+
+    let score = 0;
+    
+    const player = {
+      x: canvas.width / 2 - 40,
+      y: canvas.height - 30,
+      width: 80,
+      height: 20,
+      speed: 8,
+      dx: 0
+    };
+
+    const item = {
+      x: Math.random() * (canvas.width - 20),
+      y: 0,
+      radius: 15,
+      speed: 4
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") player.dx = -player.speed;
+      if (e.key === "ArrowRight" || e.key === "d") player.dx = player.speed;
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "d") {
+        player.dx = 0;
+      }
+    });
+
+    function resetGame() {
+      score = 0;
+      scoreEl.textContent = score;
+      player.x = canvas.width / 2 - 40;
+      player.dx = 0;
+      resetItem();
+    }
+
+    function resetItem() {
+      item.x = Math.random() * (canvas.width - 30) + 15;
+      item.y = 0;
+      item.speed = 3 + Math.random() * 3;
+    }
+
+    function update() {
+      player.x += player.dx;
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+
+      item.y += item.speed;
+
+      if (
+        item.y + item.radius >= player.y &&
+        item.x >= player.x &&
+        item.x <= player.x + player.width
+      ) {
+        score += 10;
+        scoreEl.textContent = score;
+        resetItem();
+      }
+
+      if (item.y > canvas.height) {
+        resetItem();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#4cd137";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#fbc531";
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
